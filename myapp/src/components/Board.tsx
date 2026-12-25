@@ -1,17 +1,19 @@
-import type { Cell } from '../types'
+import type { Board as BoardState } from '../types'
 import Box from './Box'
 
 interface BoardProps {
-  board: Cell[]
-  onBoxClick: (i: number) => void
+  board: BoardState
+  onBoxClick: (i: number, j: number) => void
 }
 
 function Board({ board, onBoxClick }: BoardProps) {
   return (
     <div className="main-box">
-      {board.map((value, i) => (
-        <Box key={i} value={value} onClick={() => onBoxClick(i)} />
-      ))}
+      {board.map((row, i) =>
+        row.map((value, j) => (
+          <Box key={`${i}-${j}`} value={value} onClick={() => onBoxClick(i, j)} />
+        ))
+      )}
     </div>
   )
 }

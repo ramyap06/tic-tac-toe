@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { EMPTY, X } from '../types'
 import type { Cell } from '../types'
 import blueCircle from '../assets/blue-circle.png'
 import redX from '../assets/red-x.png'
@@ -10,10 +11,10 @@ interface BoxProps {
 
 function Box({ value, onClick }: BoxProps) {
   const style: CSSProperties | undefined =
-    value === 0
+    value === EMPTY
       ? undefined
       : {
-          backgroundImage: `url("${value === 1 ? blueCircle : redX}")`,
+          backgroundImage: `url("${value === X ? redX : blueCircle}")`,
           backgroundSize: 'contain',
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'center',

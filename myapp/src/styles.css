@@ -68,3 +68,24 @@
     background-color: white;
     color: white;
 }
+
+.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.tab {
+    padding: 10px 20px;
+    border: none;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 1rem;
+    background-color: black;
+    color: blanchedalmond;
+    cursor: pointer;
+}
+
+.tab-active {
+    background-color: purple;
+    color: white;
+}
