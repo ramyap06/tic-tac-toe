@@ -1,5 +1,7 @@
 import { X } from '../types'
 import type { Player } from '../types'
+import oPiece from '../assets/o-piece.svg'
+import xPiece from '../assets/x-piece.svg'
 
 interface PlayerLabelProps {
   player: Player
@@ -8,13 +10,12 @@ interface PlayerLabelProps {
 }
 
 function PlayerLabel({ player, name, active }: PlayerLabelProps) {
-  const style = active
-    ? { background: player === X ? 'red' : 'blue', color: 'white' }
-    : undefined
-
   return (
-    <div className={`player-${player} player`} style={style}>
-      <h2>{name}</h2>
+    <div className={active ? 'player player-active' : 'player'}>
+      <span className="player-icon">
+        <img src={player === X ? xPiece : oPiece} alt={player === X ? 'X' : 'O'} />
+      </span>
+      {name}
     </div>
   )
 }

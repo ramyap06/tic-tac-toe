@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { EMPTY, O, X } from './types'
-import type { Board as BoardState, GameMode, Player } from './types'
-import { firstBestMove } from './utils/firstBestMove'
+import type { Board as BoardState, GameMode, Move, Player } from './types'
+import { bestMove } from './utils/bestMove'
 import { isFull } from './utils/isFull'
 import { win } from './utils/win'
 import ModeTabs from './components/ModeTabs'
 import Header from './components/Header'
 import Board from './components/Board'
+import PieceChooser from './components/PieceChooser'
 import PlayerLabel from './components/PlayerLabel'
 import ResetButton from './components/ResetButton'
 import WinMessage from './components/WinMessage'
@@ -17,40 +18,54 @@ const emptyBoard: BoardState = [
   [EMPTY, EMPTY, EMPTY],
 ]
 
-// One player mode: X moves first, so the human starts
-const HUMAN: Player = X
-const AI: Player = O
+const AI_DELAY_MS = 2000
+
+// Returns a copy of the board with the piece added
+function placePiece(board: BoardState, [row, col]: Move, player: Player): BoardState {
+  const newBoard = board.map((cells) => [...cells])
+  newBoard[row][col] = player
+  return newBoard
+}
 
 function App() {
   const [mode, setMode] = useState<GameMode>('two-player')
+  const [human, setHuman] = useState<Player | null>(null) // one player mode only, null until chosen
   const [board, setBoard] = useState<BoardState>(emptyBoard)
   const [counter, setCounter] = useState(1)
 
   const onePlayer = mode === 'one-player'
+  const turn = counter % 2 === 1 ? X : O // X always goes first
   const winner = win(board)
   const draw = winner === EMPTY && isFull(board)
   const gameOver = winner !== EMPTY || draw
 
-  function boxClicked(i: number, j: number) {
-    if (board[i][j] === EMPTY && winner === EMPTY) {
-      const newBoard = board.map((row) => [...row])
-      newBoard[i][j] = counter % 2 === 1 ? X : O
-      let nextCounter = counter + 1
+  const aiTurn = onePlayer && human !== null && turn !== human && !gameOver
 
-      if (onePlayer && win(newBoard) === EMPTY) {
-        const move = firstBestMove(newBoard, AI, HUMAN)
-        if (move) {
-          newBoard[move[0]][move[1]] = AI
-          nextCounter++
-        }
+  // Wait before the AI moves so it looks like it's thinking.
+  // The cleanup cancels the move if the game changes first, such as by switching tabs.
+  useEffect(() => {
+    if (!aiTurn) return
+
+    const timer = setTimeout(() => {
+      const move = bestMove(board, turn, turn === X ? O : X)
+      if (move) {
+        setBoard(placePiece(board, move, turn))
+        setCounter((c) => c + 1)
       }
+    }, AI_DELAY_MS)
 
-      setBoard(newBoard)
-      setCounter(nextCounter)
+    return () => clearTimeout(timer)
+  }, [aiTurn, board, turn])
+
+  function boxClicked(i: number, j: number) {
+    if (board[i][j] === EMPTY && !gameOver && !aiTurn) {
+      setBoard(placePiece(board, [i, j], turn))
+      setCounter(counter + 1)
     }
   }
 
   function newGame() {
+    setHuman(null)
     setBoard(emptyBoard)
     setCounter(1)
   }
@@ -68,24 +83,45 @@ function App() {
     }
   }
 
+  function playerName(player: Player) {
+    if (onePlayer) return player === human ? 'You' : 'AI'
+    return player === X ? 'Player 1' : 'Player 2'
+  }
+
+  function winText(player: Player) {
+    if (onePlayer) return player === human ? 'You win!' : 'AI wins!'
+    return `Congrats ${playerName(player)}!`
+  }
+
   return (
     <>
       <ModeTabs mode={mode} onChange={changeMode} />
       <Header title={onePlayer ? 'One Player Tic Tac Toe' : 'Two Player Tic Tac Toe'} />
       <main>
         <div className="container">
-          <Board board={board} onBoxClick={boxClicked} />
+          {onePlayer && human === null ? (
+            <PieceChooser onChoose={setHuman} />
+          ) : (
+            <>
+              <Board board={board} disabled={aiTurn} onBoxClick={boxClicked} />
 
-          <PlayerLabel player={X} name={onePlayer ? 'You' : 'Player 1'} active={counter % 2 === 1} />
-          <ResetButton visible={gameOver} onClick={reset} />
-          <PlayerLabel player={O} name={onePlayer ? 'AI' : 'Player 2'} active={counter % 2 === 0} />
+              <div className="controls">
+                <PlayerLabel player={X} name={playerName(X)} active={turn === X} />
+                <PlayerLabel player={O} name={playerName(O)} active={turn === O} />
+              </div>
 
-          <WinMessage text={onePlayer ? 'You win!' : 'Congrats Player 1!'} visible={winner === X} />
-          <WinMessage text="Draw!" visible={draw} />
-          <WinMessage text={onePlayer ? 'AI wins!' : 'Congrats Player 2!'} visible={winner === O} />
+              {aiTurn ? (
+                <p className="thinking" role="status">AI is thinking...</p>
+              ) : (
+                <ResetButton visible={gameOver} onClick={reset} />
+              )}
+
+              <WinMessage text={winText(X)} visible={winner === X} />
+              <WinMessage text="Draw!" visible={draw} />
+              <WinMessage text={winText(O)} visible={winner === O} />
+            </>
+          )}
         </div>
-
-        <div style={{ marginTop: '100px' }}></div>
       </main>
     </>
   )

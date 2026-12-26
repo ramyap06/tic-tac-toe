@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <path id="s" fill-rule="evenodd" d="M20 24H76L100 66L124 24H180L132 94L180 164H124L100 122L76 164H20L68 94Z"/>
+    <linearGradient id="f" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38353a"/>
+      <stop offset="1" stop-color="#1d1b1f"/>
+    </linearGradient>
+  </defs>
+  <g fill="#0c0b0d">
+    <use href="#s" y="12"/>
+    <use href="#s" y="10"/>
+    <use href="#s" y="8"/>
+    <use href="#s" y="6"/>
+    <use href="#s" y="4"/>
+    <use href="#s" y="2"/>
+  </g>
+  <use href="#s" fill="url(#f)" stroke="#5a5254" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

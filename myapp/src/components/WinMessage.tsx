@@ -4,11 +4,11 @@ interface WinMessageProps {
 }
 
 function WinMessage({ text, visible }: WinMessageProps) {
-  const style = visible ? { background: 'purple', color: 'white' } : undefined
+  if (!visible) return null
 
   return (
-    <div className="win-msg" style={style}>
-      <h1>{text}</h1>
+    <div className="win-overlay">
+      <h2 className="win-msg">{text}</h2>
     </div>
   )
 }

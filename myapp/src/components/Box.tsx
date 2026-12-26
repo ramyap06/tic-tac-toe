@@ -1,8 +1,7 @@
-import type { CSSProperties } from 'react'
 import { EMPTY, X } from '../types'
 import type { Cell } from '../types'
-import blueCircle from '../assets/blue-circle.png'
-import redX from '../assets/red-x.png'
+import oPiece from '../assets/o-piece.svg'
+import xPiece from '../assets/x-piece.svg'
 
 interface BoxProps {
   value: Cell
@@ -10,17 +9,13 @@ interface BoxProps {
 }
 
 function Box({ value, onClick }: BoxProps) {
-  const style: CSSProperties | undefined =
-    value === EMPTY
-      ? undefined
-      : {
-          backgroundImage: `url("${value === X ? redX : blueCircle}")`,
-          backgroundSize: 'contain',
-          backgroundRepeat: 'no-repeat',
-          backgroundPosition: 'center',
-        }
-
-  return <div className="box" style={style} onClick={onClick}></div>
+  return (
+    <div className={value === EMPTY ? 'box box-empty' : 'box'} onClick={onClick}>
+      {value !== EMPTY && (
+        <img className="piece" src={value === X ? xPiece : oPiece} alt={value === X ? 'X' : 'O'} />
+      )}
+    </div>
+  )
 }
 
 export default Box
